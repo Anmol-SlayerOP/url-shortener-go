@@ -1,4 +1,4 @@
-﻿package config
+package config
 
 import (
 	"log"
@@ -10,10 +10,9 @@ import (
 )
 
 func Load() (*models.Config, error) {
-	err := godotenv.Load()
-
-	if err != nil {
-		log.Fatal("error loading .env file")
+	// .env is optional — when running in Docker, variables are injected directly.
+	if err := godotenv.Load(); err != nil {
+		log.Println("No .env file found, reading config from environment variables")
 	}
 
 	return &models.Config{
@@ -28,7 +27,7 @@ func Load() (*models.Config, error) {
 			Environment: getEnv("ENVIRONMENT", "production"),
 			Timeout:     30 * time.Second,
 		},
-	}, err
+	}, nil
 }
 
 func getEnv(key string, defaultValue string) string {
